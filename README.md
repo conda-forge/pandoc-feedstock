@@ -16,7 +16,6 @@ Documentation: http://pandoc.org/MANUAL.html
 Pandoc is a Haskell library for converting from one markup format to
 another, and a command-line tool that uses this library.
 
-
 Current build status
 ====================
 

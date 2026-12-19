@@ -1,0 +1,89 @@
+schema_version: 1
+
+context:
+  version: "3.15"
+
+package:
+  name: pandoc
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jgm/pandoc/archive/refs/tags/${{ version }}.tar.gz
+  sha256: c41e209961b9efa4323996253178e2f649920c780539de7f4625db49c31cbb50
+
+build:
+  number: 1
+  script: build.sh
+
+requirements:
+  build:
+    # on non-unix, ghc brings its own mingw toolchain
+    - if: unix
+      then:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - pkg-config
+    # ghc calls <triple>-clang++ for C++ sources (e.g. digest); ghc does not pull it in
+    - if: linux
+      then:
+        - clangxx_${{ target_platform }}
+    - if: osx
+      then:
+        - ${{ compiler('cxx') }}
+    # ghc 9.6.7 build >= 4: win TH loading, static libffi, gmp/libiconv run_exports
+    - ghc ==9.6.7
+    - cabal ==3.18.2.0
+    - if: not unix
+      then:
+        - m2-bash
+        - m2-tar
+        - m2-findutils
+        - m2-coreutils
+        - m2-grep
+        - m2-gzip
+  host:
+    - zlib
+    - if: unix
+      then:
+        - gmp
+        - libiconv
+        - libffi
+
+tests:
+  - package_contents:
+      bin:
+        - if: unix
+          then: pandoc
+      files:
+        - if: not unix
+          then: Library/bin/pandoc.exe
+  - script:
+      - pandoc --version
+      - pandoc --help
+  - script:
+      - if: unix
+        then:
+          - 'echo "# hello" | pandoc -f markdown -t html | grep -q "<h1"'
+        else:
+          - 'echo # hello| pandoc -f markdown -t html | findstr /C:"<h1"'
+
+about:
+  homepage: http://pandoc.org/
+  documentation: http://pandoc.org/MANUAL.html
+  repository: https://github.com/jgm/pandoc
+  license: GPL-2.0-or-later
+  license_file:
+    - COPYING.md
+    - COPYRIGHT
+    - library_licenses/
+  summary: The universal markup converter
+  description: |
+    Pandoc is a Haskell library for converting from one markup format to
+    another, and a command-line tool that uses this library.
+
+extra:
+  recipe-maintainers:
+    - m-rossi
+    - jankatins
+    - ocefpaf
+    - kiwi0fruit
