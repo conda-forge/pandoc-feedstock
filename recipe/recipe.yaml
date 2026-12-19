@@ -13,7 +13,7 @@ source:
 
 build:
   number: 1
-  script: build
+  script: build.sh
 
 requirements:
   build:
@@ -38,6 +38,9 @@ requirements:
         - m2-bash
         - m2-tar
         - m2-findutils
+        - m2-coreutils
+        - m2-grep
+        - m2-gzip
   host:
     - zlib
     - if: unix

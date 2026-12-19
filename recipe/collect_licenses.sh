@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Collect license files of all cabal dependency tarballs into
-# $SRC_DIR/library_licenses/<pkg>-<ver>/. Shared by build.sh and build.bat.
+# $SRC_DIR/library_licenses/<pkg>-<ver>/. Called by build.sh.
 set -euo pipefail
 
 if command -v cygpath >/dev/null 2>&1; then
@@ -16,8 +16,10 @@ for f in "$CABAL_DIR"/packages/hackage.haskell.org/*/*/*.tar.gz; do
     pkg="$(basename "$f" .tar.gz)"
     dest="$out/$pkg"
     mkdir -p "$dest"
-    tar -xzf "$f" -C "$dest" --strip-components=1 --wildcards \
-        "$pkg/LICENSE*" "$pkg/LICENCE*" "$pkg/COPYING*" || true
+    members=$(tar -tzf "$f" 2>/dev/null | grep -E "^${pkg}/(LICEN[CS]E|COPYING)[^/]*\$" || true)
+    if [[ -n "$members" ]]; then
+        tar -xzf "$f" -C "$dest" --strip-components=1 $members 2>/dev/null || true
+    fi
     rmdir "$dest" 2>/dev/null || true
 done
 
